@@ -7,12 +7,12 @@ const contactSchema = new Schema(
       required: true,
     },
     phoneNumber: {
-      type: 'Number',
+      type: 'String',
       required: true,
     },
     email: {
       type: 'String',
-      required: true,
+      required: false,
     },
     isFavourite: {
       type: 'Boolean',
@@ -22,6 +22,7 @@ const contactSchema = new Schema(
       type: 'String',
       enum: ['work', 'home', 'personal'],
       default: 'personal',
+      required: true,
     },
   },
   { timestamps: true, collection: 'contacts' },
