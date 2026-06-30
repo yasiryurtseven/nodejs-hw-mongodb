@@ -5,11 +5,20 @@ import {
   updateContact,
   deleteContact,
 } from '../services/contacts.js';
+import { parsePaginationParams } from '../utils/parsePaginationParams.js';
+import { parseSortParams } from '../utils/parseSortParams.js';
+import { parseFilterParams } from '../utils/parseFilterParams.js';
+
 import createHttpError from 'http-errors';
 
 export const getContactsController = async (req, res, next) => {
   try {
-    const contacts = await getAllContacts();
+    const queryParams = req.query;
+    const { page, perPage } = parsePaginationParams(queryParams);
+    const { sortBy, sortOrder } = parseSortParams(queryParams);
+    const filter = parseFilterParams(queryParams);
+
+    const contacts = await getAllContacts(page, perPage, sortBy, sortOrder, filter);
 
     res.status(200).json({
       status: 200,
