@@ -2,16 +2,14 @@ import express from 'express';
 import cors from 'cors';
 import pino from 'pino-http';
 import dotenv from 'dotenv';
-import {
-  getContactsController,
-  getContactByIdController,
-} from './controllers/contacts.js';
+import router from './routers/contacts.js';
+import { notFoundHandler } from './middlewares/notFoundHandler.js';
+import { errorHandler } from './middlewares/errorHandler.js';
 
 dotenv.config();
 
 export const setupServer = () => {
   const app = express();
-
   app.use(express.json());
 
   app.use(cors());
@@ -23,16 +21,11 @@ export const setupServer = () => {
       },
     }),
   );
+  app.use('/contacts', router);
 
-  app.get('/contacts', getContactsController);
+  app.use(notFoundHandler);
+  app.use(errorHandler);
 
-  app.get('/contacts/:contactId', getContactByIdController);
-
-  app.use((req, res) => {
-    res.status(404).json({
-      message: 'Not Found',
-    });
-  });
   const PORT = process.env.PORT || 3000;
 
   app.listen(PORT, () => {
