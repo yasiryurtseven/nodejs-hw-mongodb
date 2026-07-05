@@ -1,5 +1,5 @@
 import { DEFAULT_PAGINATION } from '../constants/pagination.js';
-import { Contact } from '../db/contacts.js';
+import { Contact } from '../db/models/contacts.js';
 import { calculatePaginationData } from '../utils/calculatePaginationData.js';
 
 export const getAllContacts = async (
@@ -8,11 +8,12 @@ export const getAllContacts = async (
   sortBy = DEFAULT_PAGINATION.sortBy,
   sortOrder = DEFAULT_PAGINATION.sortOrder,
   filter = {},
+  userId,
 ) => {
   const skip = (page - 1) * perPage;
   const limit = perPage;
 
-  const contactQuery = Contact.find();
+  const contactQuery = Contact.find({ userId });
 
   if (filter.type) {
     contactQuery.where('contactType').equals(filter.type);
@@ -22,7 +23,7 @@ export const getAllContacts = async (
     contactQuery.where('isFavourite').equals(filter.isFavourite);
   }
 
-  const totalContacts = await Contact.find()
+  const totalContacts = await Contact.find({ userId })
     .merge(contactQuery)
     .countDocuments();
 
@@ -42,29 +43,38 @@ export const getAllContacts = async (
   };
 };
 
-export const getContactById = async (id) => {
-  const contact = await Contact.findById(id);
+export const getContactById = async (id, userId) => {
+  const contact = await Contact.findOne({ _id: id, userId });
   return contact;
 };
 
-export const createContact = async (newContact) => {
-  const contact = await Contact.create(newContact);
+export const createContact = async (newContact, userId) => {
+  const contact = await Contact.create({ ...newContact, userId });
   return contact;
 };
 
-export const updateContact = async (id, updateContact, options = {}) => {
-  const contact = await Contact.findByIdAndUpdate(id, updateContact, {
-    new: true,
-    includeResultMetadata: true,
-    ...options,
-  });
+export const updateContact = async (
+  id,
+  updateContact,
+  userId,
+  options = {},
+) => {
+  const contact = await Contact.findOneAndUpdate(
+    { _id: id, userId },
+    updateContact,
+    {
+      new: true,
+      includeResultMetadata: true,
+      ...options,
+    },
+  );
   if (!contact) return null;
 
   return contact.value;
 };
 
-export const deleteContact = async (id) => {
-  const contact = await Contact.findByIdAndDelete(id);
+export const deleteContact = async (id, userId) => {
+  const contact = await Contact.findOneAndDelete({ _id: id, userId });
   if (!contact) return null;
 
   return contact;

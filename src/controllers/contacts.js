@@ -18,7 +18,14 @@ export const getContactsController = async (req, res, next) => {
     const { sortBy, sortOrder } = parseSortParams(queryParams);
     const filter = parseFilterParams(queryParams);
 
-    const contacts = await getAllContacts(page, perPage, sortBy, sortOrder, filter);
+    const contacts = await getAllContacts(
+      page,
+      perPage,
+      sortBy,
+      sortOrder,
+      filter,
+      req.user._id,
+    );
 
     res.status(200).json({
       status: 200,
@@ -32,7 +39,7 @@ export const getContactsController = async (req, res, next) => {
 
 export const getContactByIdController = async (req, res) => {
   const { contactId } = req.params;
-  const contact = await getContactById(contactId);
+  const contact = await getContactById(contactId, req.user._id);
 
   if (!contact) {
     throw createHttpError(404, 'Contact not found');
@@ -46,7 +53,7 @@ export const getContactByIdController = async (req, res) => {
 
 export const createContactController = async (req, res) => {
   const newContact = req.body;
-  const contact = await createContact(newContact);
+  const contact = await createContact(newContact, req.user._id);
 
   res.status(201).json({
     status: 201,
@@ -58,7 +65,11 @@ export const createContactController = async (req, res) => {
 export const patchContactController = async (req, res) => {
   const { contactId } = req.params;
   const updateContactData = req.body;
-  const updatedContactData = await updateContact(contactId, updateContactData);
+  const updatedContactData = await updateContact(
+    contactId,
+    updateContactData,
+    req.user._id,
+  );
 
   if (!updatedContactData) {
     throw createHttpError(404, 'Contact not found');
@@ -72,7 +83,7 @@ export const patchContactController = async (req, res) => {
 
 export const deleteContactController = async (req, res) => {
   const { contactId } = req.params;
-  const deletedContact = await deleteContact(contactId);
+  const deletedContact = await deleteContact(contactId, req.user._id);
 
   if (!deletedContact) {
     throw createHttpError(404, 'Contact not found');
