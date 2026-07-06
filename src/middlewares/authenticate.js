@@ -27,14 +27,17 @@ export const authenticate = async (req, res, next) => {
 
   if (!session) {
     next(createHttpError(401, 'Session not found'));
+    return;
   }
   if (session.accessTokenValidUntil < new Date()) {
     next(createHttpError(401, 'Access token expired'));
+    return;
   }
 
   const user = await Users.findById(session.userId);
   if (!user) {
     next(createHttpError(401, 'User not found'));
+    return;
   }
   req.user = user;
   next();
