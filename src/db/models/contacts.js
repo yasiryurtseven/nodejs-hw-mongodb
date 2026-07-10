@@ -3,23 +3,23 @@ import { Schema, model } from 'mongoose';
 const contactSchema = new Schema(
   {
     name: {
-      type: 'String',
+      type: String,
       required: true,
     },
     phoneNumber: {
-      type: 'String',
+      type: String,
       required: true,
     },
     email: {
-      type: 'String',
+      type: String,
       required: false,
     },
     isFavourite: {
-      type: 'Boolean',
+      type: Boolean,
       default: false,
     },
     contactType: {
-      type: 'String',
+      type: String,
       enum: ['work', 'home', 'personal'],
       default: 'personal',
       required: true,
@@ -28,6 +28,10 @@ const contactSchema = new Schema(
       type: Schema.Types.ObjectId,
       ref: 'users',
       required: true,
+    },
+    photo: {
+      type: String,
+      default: null,
     },
   },
   { timestamps: true, collection: 'contacts' },

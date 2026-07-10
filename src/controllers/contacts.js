@@ -8,6 +8,7 @@ import {
 import { parsePaginationParams } from '../utils/parsePaginationParams.js';
 import { parseSortParams } from '../utils/parseSortParams.js';
 import { parseFilterParams } from '../utils/parseFilterParams.js';
+import { uploadToCloudinary } from '../utils/uploadToCloudinary.js';
 
 import createHttpError from 'http-errors';
 
@@ -52,8 +53,19 @@ export const getContactByIdController = async (req, res) => {
 };
 
 export const createContactController = async (req, res) => {
-  const newContact = req.body;
-  const contact = await createContact(newContact, req.user._id);
+  const file = req.file;
+  let photoUrl = null;
+
+  if (file) {
+    photoUrl = await uploadToCloudinary(file.path);
+  }
+
+  const contactData = {
+    ...req.body,
+    photo: photoUrl,
+  };
+
+  const contact = await createContact(contactData, req.user._id);
 
   res.status(201).json({
     status: 201,
@@ -64,7 +76,13 @@ export const createContactController = async (req, res) => {
 
 export const patchContactController = async (req, res) => {
   const { contactId } = req.params;
+  const file = req.file;
   const updateContactData = req.body;
+
+  if (file) {
+    const photoUrl = await uploadToCloudinary(file.path);
+    updateContactData.photo = photoUrl;
+  }
   const updatedContactData = await updateContact(
     contactId,
     updateContactData,

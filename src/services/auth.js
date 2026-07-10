@@ -1,8 +1,63 @@
 import createHttpError from 'http-errors';
 import { Users } from '../db/models/users.js';
 import { Sessions } from '../db/models/sessions.js';
-import bcrypt from 'bcrypt';
+import { sendEmail } from '../utils/sendEmail.js';
 import { randomBytes } from 'crypto';
+import jwt from 'jsonwebtoken';
+import bcrypt from 'bcrypt';
+
+export const requestResetToken = async (email) => {
+  const user = await Users.findOne({ email });
+
+  if (!user) {
+    throw createHttpError(404, 'User not found');
+  }
+
+  const resetToken = jwt.sign({ email }, process.env.JWT_SECRET, {
+    expiresIn: '5m',
+  });
+  const resetUrl = `${process.env.APP_DOMAIN}/reset-password?token=${resetToken}`;
+  const emailHtml = `
+    <p>Şifrenizi sıfırlamak için aşağıdaki bağlantıya tıklayın:</p>
+    <a href="${resetUrl}" target="_blank">${resetUrl}</a>
+    <p>Bu bağlantı 5 dakika boyunca geçerlidir. Eğer bu isteği siz yapmadıysanız, lütfen bu e-postayı dikkate almayın.</p>
+  `;
+
+  try {
+    await sendEmail({
+      to: email,
+      subject: 'Password Reset',
+      html: emailHtml,
+    });
+  } catch (error) {
+    console.error('Failed to send email:', error);
+    throw createHttpError(
+      500,
+      'Failed to send email, please try again later.',
+      { cause: error },
+    );
+  }
+};
+
+export const resetPassword = async (token, newPassword) => {
+  let entries;
+  try {
+    entries = jwt.verify(token, process.env.JWT_SECRET);
+  } catch (error) {
+    throw createHttpError(401, 'Invalid or expired token', { cause: error });
+  }
+
+  const user = await Users.findOne({ email: entries.email });
+
+  if (!user) {
+    throw createHttpError(404, 'User not found');
+  }
+
+  const hashedPassword = await bcrypt.hash(newPassword, 10);
+  await Users.updateOne({ _id: user._id }, { password: hashedPassword });
+
+  await Sessions.deleteOne({ userId: user._id });
+};
 
 export const registerUser = async (userData) => {
   const { name, email, password } = userData;
