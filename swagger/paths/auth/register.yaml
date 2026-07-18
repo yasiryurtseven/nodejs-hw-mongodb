@@ -1,0 +1,32 @@
+tags:
+  - Authentication
+summary: Yeni bir kullanıcı kaydeder
+operationId: registerUser
+description: Sisteme erişmek isteyen yeni kullanıcıların e-posta ve şifre bilgileriyle kayıt olmasını sağlar.
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - email
+          - password
+        properties:
+          name:
+            type: string
+            description: Kullanıcının adı soyadı
+          email:
+            type: string
+            format: email
+            description: Benzersiz e-posta adresi
+          password:
+            type: string
+            format: password
+            description: Güvenli kullanıcı şifresi
+responses:
+  '201':
+    description: Kullanıcı başarıyla kaydedildi.
+  '400':
+    description: E-posta adresi zaten kullanımda veya geçersiz veri formatı.

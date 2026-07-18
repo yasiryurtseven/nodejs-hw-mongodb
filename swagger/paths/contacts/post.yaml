@@ -1,0 +1,36 @@
+tags:
+  - Contacts
+summary: Yeni bir kişi oluşturur
+operationId: createContact
+description: Rehbere isim, telefon, e-posta gibi bilgilerle yeni bir kişi ekler. Kimlik doğrulaması zorunludur.
+security:
+  - bearerAuth: []
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        required:
+          - name
+          - phoneNumber
+          - contactType
+        properties:
+          name:
+            type: string
+            description: Kişinin adı soyadı
+          phoneNumber:
+            type: string
+            description: Telefon numarası
+          email:
+            type: string
+            description: E-posta adresi
+          contactType:
+            type: string
+            enum: [work, home, personal]
+            description: Kişi türü
+responses:
+  '201':
+    description: Kişi başarıyla oluşturuldu.
+  '400':
+    description: Geçersiz veri formatı (Joi validasyon hatası).

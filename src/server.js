@@ -2,17 +2,25 @@ import express from 'express';
 import cors from 'cors';
 import pino from 'pino-http';
 import dotenv from 'dotenv';
-import {
-  getContactsController,
-  getContactByIdController,
-} from './controllers/contacts.js';
+import routerContacts from './routers/contacts.js';
+import routerAuth from './routers/auth.js';
+import { notFoundHandler } from './middlewares/notFoundHandler.js';
+import { errorHandler } from './middlewares/errorHandler.js';
+import cookieParser from 'cookie-parser';
+import swaggerUi from 'swagger-ui-express';
+import fs from 'fs';
+import path from 'path';
 
 dotenv.config();
 
+const swaggerDocument = JSON.parse(
+  fs.readFileSync(path.resolve('docs/swagger.json'), 'utf8'),
+);
+
 export const setupServer = () => {
   const app = express();
-
   app.use(express.json());
+  app.use(cookieParser());
 
   app.use(cors());
 
@@ -24,15 +32,14 @@ export const setupServer = () => {
     }),
   );
 
-  app.get('/contacts', getContactsController);
+  app.use('/contacts', routerContacts);
+  app.use('/auth', routerAuth);
 
-  app.get('/contacts/:contactId', getContactByIdController);
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
-  app.use((req, res) => {
-    res.status(404).json({
-      message: 'Not Found',
-    });
-  });
+  app.use(notFoundHandler);
+  app.use(errorHandler);
+
   const PORT = process.env.PORT || 3000;
 
   app.listen(PORT, () => {

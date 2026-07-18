@@ -1,0 +1,19 @@
+tags:
+  - Contacts
+summary: Belirli bir kişiyi ID ile getirir
+operationId: getContactById
+description: Rehberde kayıtlı olan bir kişinin detaylarını benzersiz ID parametresi kullanarak getirir. Bu uç noktayı kullanabilmek için Bearer Token (giriş yapılmış olması) zorunludur.
+security:
+  - bearerAuth: []
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Getirilmek istenen kişinin MongoDB ID değeri
+    schema:
+      type: string
+responses:
+  '200':
+    description: Kişi başarıyla bulundu ve detayları getirildi.
+  '404':
+    description: Belirtilen ID değerine sahip herhangi bir kişi rehberde bulunamadı.

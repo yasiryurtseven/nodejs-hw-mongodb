@@ -1,0 +1,19 @@
+tags:
+  - Contacts
+summary: Bir kişiyi siler
+operationId: deleteContact
+description: Belirtilen ID'ye sahip kişiyi rehberden tamamen siler. Kimlik doğrulaması zorunludur.
+security:
+  - bearerAuth: []
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Silinecek kişinin MongoDB ID değeri
+    schema:
+      type: string
+responses:
+  '204':
+    description: Kişi başarıyla silindi (İçerik dönülmez).
+  '404':
+    description: Silinmek istenen kişi bulunamadı.

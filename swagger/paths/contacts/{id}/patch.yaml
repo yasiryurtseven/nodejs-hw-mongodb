@@ -1,0 +1,35 @@
+tags:
+  - Contacts
+summary: Bir kişiyi günceller
+operationId: updateContact
+description: Belirtilen ID'ye sahip kişinin bilgilerini kısmi olarak günceller. Kimlik doğrulaması zorunludur.
+security:
+  - bearerAuth: []
+parameters:
+  - name: id
+    in: path
+    required: true
+    description: Güncellenecek kişinin MongoDB ID değeri
+    schema:
+      type: string
+requestBody:
+  required: true
+  content:
+    application/json:
+      schema:
+        type: object
+        properties:
+          name:
+            type: string
+          phoneNumber:
+            type: string
+          email:
+            type: string
+          contactType:
+            type: string
+            enum: [work, home, personal]
+responses:
+  '200':
+    description: Kişi bilgileri başarıyla güncellendi.
+  '404':
+    description: Güncellenmek istenen kişi bulunamadı.
