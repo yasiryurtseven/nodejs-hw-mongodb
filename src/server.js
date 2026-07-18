@@ -7,8 +7,15 @@ import routerAuth from './routers/auth.js';
 import { notFoundHandler } from './middlewares/notFoundHandler.js';
 import { errorHandler } from './middlewares/errorHandler.js';
 import cookieParser from 'cookie-parser';
+import swaggerUi from 'swagger-ui-express';
+import fs from 'fs';
+import path from 'path';
 
 dotenv.config();
+
+const swaggerDocument = JSON.parse(
+  fs.readFileSync(path.resolve('docs/swagger.json'), 'utf8'),
+);
 
 export const setupServer = () => {
   const app = express();
@@ -24,8 +31,11 @@ export const setupServer = () => {
       },
     }),
   );
+
   app.use('/contacts', routerContacts);
   app.use('/auth', routerAuth);
+
+  app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument));
 
   app.use(notFoundHandler);
   app.use(errorHandler);

@@ -1,0 +1,25 @@
+tags:
+  - Contacts
+summary: Tüm kişileri listeler
+operationId: getContacts
+description: Kullanıcının rehberindeki tüm kişileri sayfalama (pagination) özellikleri ile birlikte getirir. Kimlik doğrulaması zorunludur.
+security:
+  - bearerAuth: []
+parameters:
+  - name: page
+    in: query
+    required: false
+    description: Hangi sayfanın getirileceği (Varsayılan 1)
+    schema:
+      type: integer
+  - name: perPage
+    in: query
+    required: false
+    description: Sayfa başına kaç kayıt geleceği (Varsayılan 10)
+    schema:
+      type: integer
+responses:
+  '200':
+    description: Kişiler başarıyla listelendi.
+  '401':
+    description: Yetkisiz erişim. Token eksik veya geçersiz.
